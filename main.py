@@ -115,3 +115,46 @@ if df_check.isnull().sum().sum() == 0:
 else:
     print("There are still missing values")
     print(df_check.isnull().sum()[df_check.isnull().sum() > 0])
+
+
+import pandas as pd
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import URL
+
+
+def load_to_postgres(df):
+    out = df.rename(columns={
+        "engine_capacity(CC)": "engine_capacity_cc",
+        "reg_year": "reg_date",
+    }).copy()
+
+    # تحويل التاريخ والأرقام لأنواع الجدول
+    out["reg_date"] = pd.to_datetime(out["reg_date"], dayfirst=True)
+    for c in ["make_year", "engine_capacity_cc", "km_driven", "price", "overall_cost"]:
+        out[c] = out[c].astype(int)
+
+    out = out[[
+        "brand", "model", "transmission", "make_year", "reg_date", "fuel_type",
+        "engine_capacity_cc", "km_driven", "ownership", "price", "overall_cost",
+        "has_insurance", "spare_key", "reg_number", "title",
+    ]]
+
+    url = URL.create(
+        "postgresql+psycopg2",
+        username="postgres",
+        password="postgres",
+        host="localhost",
+        port=5432,
+        database="used_car_platform",
+    )
+    engine = create_engine(url)
+
+    with engine.begin() as conn:
+        conn.execute(text("TRUNCATE TABLE used_cars RESTART IDENTITY"))
+
+    out.to_sql("used_cars", engine, if_exists="append",
+               index=False, method="multi", chunksize=500)
+    print(f"تم تحميل {len(out)} صف في used_cars")
+
+
+load_to_postgres(df_clean)

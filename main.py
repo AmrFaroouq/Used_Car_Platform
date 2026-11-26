@@ -121,14 +121,13 @@ import pandas as pd
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 
-
 def load_to_postgres(df):
     out = df.rename(columns={
         "engine_capacity(CC)": "engine_capacity_cc",
         "reg_year": "reg_date",
     }).copy()
 
-    # تحويل التاريخ والأرقام لأنواع الجدول
+    
     out["reg_date"] = pd.to_datetime(out["reg_date"], dayfirst=True)
     for c in ["make_year", "engine_capacity_cc", "km_driven", "price", "overall_cost"]:
         out[c] = out[c].astype(int)
@@ -154,7 +153,6 @@ def load_to_postgres(df):
 
     out.to_sql("used_cars", engine, if_exists="append",
                index=False, method="multi", chunksize=500)
-    print(f"تم تحميل {len(out)} صف في used_cars")
-
+    print(f"Loaded {len(out)} rows into used_cars")
 
 load_to_postgres(df_clean)

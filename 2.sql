@@ -54,18 +54,18 @@ SELECT car_id, car_id, price, overall_cost, km_driven
 FROM used_cars;
 
 
-SELECT 'used_cars'       AS tbl, COUNT(*) FROM used_cars
-UNION ALL SELECT 'dim_car',         COUNT(*) FROM dw.dim_car
-UNION ALL SELECT 'dim_ownership',   COUNT(*) FROM dw.dim_ownership
-UNION ALL SELECT 'fact_car_sales',  COUNT(*) FROM dw.fact_car_sales;
+SELECT 'used_cars' AS tbl,COUNT(*) FROM used_cars
+UNION ALL SELECT 'dim_car',COUNT(*) FROM dw.dim_car
+UNION ALL SELECT 'dim_ownership',COUNT(*) FROM dw.dim_ownership
+UNION ALL SELECT 'fact_car_sales',COUNT(*) FROM dw.fact_car_sales;
 
 SELECT
     c.brand,
     o.ownership,
-    COUNT(*)            AS cars_count,
+    COUNT(*)AS cars_count,
     ROUND(AVG(f.price)) AS avg_price
 FROM dw.fact_car_sales f
-JOIN dw.dim_car       c ON c.car_id       = f.car_id
+JOIN dw.dim_car c ON c.car_id= f.car_id
 JOIN dw.dim_ownership o ON o.ownership_id = f.ownership_id
 GROUP BY c.brand, o.ownership
 ORDER BY c.brand, o.ownership;

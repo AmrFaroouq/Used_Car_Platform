@@ -127,7 +127,6 @@ def load_to_postgres(df):
         "reg_year": "reg_date",
     }).copy()
 
-    
     out["reg_date"] = pd.to_datetime(out["reg_date"], dayfirst=True)
     for c in ["make_year", "engine_capacity_cc", "km_driven", "price", "overall_cost"]:
         out[c] = out[c].astype(int)
@@ -137,7 +136,6 @@ def load_to_postgres(df):
         "engine_capacity_cc", "km_driven", "ownership", "price", "overall_cost",
         "has_insurance", "spare_key", "reg_number", "title",
     ]]
-
     url = URL.create(
         "postgresql+psycopg2",
         username="postgres",
@@ -152,7 +150,6 @@ def load_to_postgres(df):
         conn.execute(text("TRUNCATE TABLE used_cars RESTART IDENTITY"))
 
     out.to_sql("used_cars", engine, if_exists="append",
-               index=False, method="multi", chunksize=500)
+        index=False, method="multi", chunksize=500)
     print(f"Loaded {len(out)} rows into used_cars")
-
 load_to_postgres(df_clean)
